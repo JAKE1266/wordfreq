@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wordfreq"
+version = "1.0.0"
+description = "wordfreq —— 零依赖的中英混排词频统计命令行工具:英文按词、中文单字+双字组合,表格输出可与 termplot 联动"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "JAKE1266" }]
+keywords = ["word-frequency", "text-analysis", "chinese", "cli", "nlp"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: Chinese (Simplified)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Text Processing :: Filters",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/JAKE1266/wordfreq"
+Issues = "https://github.com/JAKE1266/wordfreq/issues"
+
+[project.scripts]
+wordfreq = "wordfreq.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
