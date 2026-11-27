@@ -1,10 +1,10 @@
-"""wordfreq 命令行入口。
+"""jakewordfreq 命令行入口。
 
 ::
 
-    wordfreq article.md --top 10
-    cat chat.log | wordfreq --no-bigrams --min-len 2
-    wordfreq text.txt --stop stopwords.txt --json
+    jakewordfreq article.md --top 10
+    cat chat.log | jakewordfreq --no-bigrams --min-len 2
+    jakewordfreq text.txt --stop stopwords.txt --json
 """
 
 from __future__ import annotations
@@ -16,6 +16,13 @@ import sys
 from . import __version__
 from .core.counts import frequencies, load_stopwords
 from .core.render import render_table
+
+
+def _configure_standard_streams() -> None:
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
 
 
 def cmd_count(args) -> int:
@@ -54,11 +61,11 @@ def cmd_count(args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="wordfreq",
-        description="wordfreq —— 零依赖的中英混排词频统计:"
+        prog="jakewordfreq",
+        description="jakewordfreq —— 零依赖的中英混排词频统计:"
                     "英文按词、中文单字+双字组合,表格输出可与 termplot 联动",
     )
-    parser.add_argument("--version", action="version", version=f"wordfreq {__version__}")
+    parser.add_argument("--version", action="version", version=f"jakewordfreq {__version__}")
     parser.add_argument("file", nargs="?", default=None,
                         help="文本文件(缺省读标准输入)")
     parser.add_argument("--top", type=int, default=20, metavar="N",
@@ -76,6 +83,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    _configure_standard_streams()
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.top < 0:

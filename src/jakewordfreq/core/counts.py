@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from pathlib import Path
+from typing import Optional
 
 _TOKEN_RE = re.compile(r"([A-Za-z0-9]+(?:['\-][A-Za-z]+)*)|([\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+)")
 
@@ -48,7 +49,7 @@ def tokenize(text: str, *, cjk_bigrams: bool = True, min_len: int = 1,
 
 
 def frequencies(text: str, *, cjk_bigrams: bool = True, min_len: int = 1,
-                lower: bool = True, stop: set | None = None) -> list:
+                lower: bool = True, stop: Optional[set] = None) -> list:
     """词频列表 ``[(token, count), ...]``,按次数降序、同次数字典序。"""
     tokens = tokenize(text, cjk_bigrams=cjk_bigrams, min_len=min_len, lower=lower)
     if stop:
