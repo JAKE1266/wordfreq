@@ -2,17 +2,23 @@
 
 from __future__ import annotations
 
-from cjktable import table as cjk_table
+from typing import Optional
+
+from jakewordfreq._vendor.cjktable import table as cjk_table
 
 _BAR_WIDTH = 20
 
 
-def render_table(counts: list, top: int | None = None) -> str:
+def render_table(counts: list, top: Optional[int] = None) -> str:
     """词频列表 → 对齐表格(词 / 次数 / 占比 / 分布条形)。"""
-    if top is not None:
-        counts = counts[:top]
+    if top is not None and top < 0:
+        raise ValueError("top 不能为负")
+    if any(count < 0 for _, count in counts):
+        raise ValueError("count 不能为负")
     total = sum(count for _, count in counts) or 1
-    largest = max(count for _, count in counts) or 1
+    if top is not None and top > 0:
+        counts = counts[:top]
+    largest = max((count for _, count in counts), default=0) or 1
     rows = []
     for token, count in counts:
         blocks = max(1, round(count / largest * _BAR_WIDTH)) if count else 0

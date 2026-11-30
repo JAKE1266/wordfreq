@@ -7,14 +7,19 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import get_type_hints
 
-from wordfreq import frequencies, load_stopwords, tokenize
-from wordfreq.cli import main
-from wordfreq.core.render import render_table
-from cjktable import width as display_width
+from jakewordfreq import frequencies, load_stopwords, tokenize
+from jakewordfreq.cli import main
+from jakewordfreq.core.render import render_table
+from jakewordfreq._vendor.cjktable import width as display_width
 
 
 class TokenizeTest(unittest.TestCase):
+    def test_public_type_hints_resolve(self):
+        for function in (tokenize, frequencies, render_table):
+            get_type_hints(function)
+
     def test_english_words(self):
         self.assertEqual(tokenize("the cat sat"), ["the", "cat", "sat"])
 
@@ -94,6 +99,28 @@ class RenderTest(unittest.TestCase):
         self.assertIn("a", out)
         self.assertEqual(len(out.splitlines()[2:]), 2)
 
+    def test_percentage_uses_full_total(self):
+        out = render_table(frequencies("a a b c"), top=2)
+        self.assertIn("50.0%", out)
+        self.assertNotIn("66.7%", out)
+
+    def test_top_zero_shows_all(self):
+        out = render_table(frequencies("a b"), top=0)
+        self.assertIn("a", out)
+        self.assertIn("b", out)
+        self.assertIn("50.0%", out)
+
+    def test_empty_counts(self):
+        self.assertIn("词", render_table([]))
+
+    def test_negative_count_rejected(self):
+        with self.assertRaises(ValueError):
+            render_table([("a", -1)])
+
+    def test_negative_top_rejected(self):
+        with self.assertRaises(ValueError):
+            render_table([("a", 1)], top=-1)
+
 
 class CliTest(unittest.TestCase):
     def run_cli(self, *args, stdin=""):
@@ -124,6 +151,11 @@ class CliTest(unittest.TestCase):
         code, out, _ = self.run_cli("--no-bigrams", stdin="你好")
         self.assertEqual(code, 0)
         self.assertNotIn("你好", out.splitlines()[2])  # 无双字组合
+
+    def test_top_zero_shows_all(self):
+        code, out, err = self.run_cli("--top", "0", stdin="a b")
+        self.assertEqual(code, 0, err)
+        self.assertIn("显示前 2 个", out)
 
     def test_stop_file(self):
         with tempfile.TemporaryDirectory() as tmp:
