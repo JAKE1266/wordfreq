@@ -1,3 +1,5 @@
+> **已并入 [pykit](https://github.com/JAKE1266/pykit)，请使用 pykit wordfreq** — 本仓库保留为历史参考。
+
 # jakewordfreq
 
 > 零依赖的中英混排词频统计：英文按词、中文单字加双字组合，表格直接看结果。
